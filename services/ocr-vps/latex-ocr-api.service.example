@@ -1,0 +1,25 @@
+[Unit]
+Description=LaTeX OCR API (FastAPI + Uvicorn, no Docker)
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/latex-ocr-platform/services/ocr-vps
+EnvironmentFile=/opt/latex-ocr-platform/services/ocr-vps/.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/latex-ocr-platform/services/ocr-vps/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+
+# Basic hardening (safe defaults for this API process)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

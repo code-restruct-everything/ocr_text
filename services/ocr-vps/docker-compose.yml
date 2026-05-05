@@ -1,0 +1,24 @@
+services:
+  latex-ocr-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BASE_IMAGE: ${BASE_IMAGE:-python:3.11-slim}
+        APT_MIRROR: ${APT_MIRROR:-deb.debian.org}
+        APT_SECURITY_MIRROR: ${APT_SECURITY_MIRROR:-deb.debian.org}
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+        PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-}
+        PRELOAD_PIX2TEXT_MODEL: ${PRELOAD_PIX2TEXT_MODEL:-1}
+        PIX2TEXT_MODEL_NAME: ${PIX2TEXT_MODEL_NAME:-mfr-1.5}
+        PIX2TEXT_MODEL_BACKEND: ${PIX2TEXT_MODEL_BACKEND:-onnx}
+        HTTP_PROXY: ${HTTP_PROXY:-}
+        HTTPS_PROXY: ${HTTPS_PROXY:-}
+        ALL_PROXY: ${ALL_PROXY:-}
+        NO_PROXY: ${NO_PROXY:-}
+    container_name: latex-ocr-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:8000:8000"

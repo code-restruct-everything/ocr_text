@@ -1,0 +1,7 @@
+name = "latex-ocr-editor"
+compatibility_date = "2026-05-01"
+pages_build_output_dir = "dist"
+
+[vars]
+OCR_PROVIDER = "vps"
+VPS_OCR_URL = "your server ip:port"

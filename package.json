@@ -1,0 +1,14 @@
+{
+  "name": "latex-ocr-platform",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "web:dev": "npm --prefix apps/web run dev",
+    "web:build": "npm --prefix apps/web run build",
+    "web:pages:dev": "npm --prefix apps/web run pages:dev",
+    "web:pages:deploy": "npm --prefix apps/web run pages:deploy",
+    "ocr:docker:build": "docker compose -f services/ocr-vps/docker-compose.yml build",
+    "ocr:docker:up": "docker compose -f services/ocr-vps/docker-compose.yml up -d",
+    "ocr:docker:logs": "docker compose -f services/ocr-vps/docker-compose.yml logs -f"
+  }
+}
