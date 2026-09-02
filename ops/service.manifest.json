@@ -41,7 +41,7 @@
   },
   "commands": {
     "check": "bash /home/hupenghui/Documents/ocr_text/scripts/check_project.sh",
-    "build_image": "cd /home/hupenghui/Documents/ocr_text/services/ocr-vps && set -a; source .env.build 2>/dev/null; set +a; podman compose build",
+    "build_image": "cd /home/hupenghui/Documents/ocr_text/services/ocr-vps && sudo bash -c 'set -a; source .env.build 2>/dev/null; set +a; podman compose build'",
     "status": "systemctl status latex-ocr-api",
     "logs": "journalctl -u latex-ocr-api -f",
     "start": "systemctl start latex-ocr-api",
