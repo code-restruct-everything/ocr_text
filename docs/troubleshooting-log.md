@@ -61,3 +61,37 @@ npm run pages:deploy
 2. 不配置 `CLOUDFLARE_AI_MODEL`。
 3. `OCR_PROVIDER=vps`。
 4. 重部署后再验证接口返回来源。
+
+## 8. Quadlet 单元 `systemctl enable` 报 `Unit ... is transient or generated`
+
+现象：
+```
+Failed to enable unit: Unit /run/systemd/generator/latex-ocr-api.service is transient or generated.
+```
+
+原因：`/etc/containers/systemd/*.container` 里的 Quadlet 单元由 systemd generator 在每次 `daemon-reload`/开机时动态生成到 `/run/systemd/generator/`，不是普通磁盘 unit 文件，不支持 `systemctl enable`。
+
+修复：不要执行 `enable`，只需要：
+```bash
+sudo systemctl daemon-reload
+sudo systemctl start latex-ocr-api
+```
+开机自启已经由 `.container` 文件里 `[Install]` 段的 `WantedBy=multi-user.target` 通过 generator 自动生效，只要文件还在 `/etc/containers/systemd/`，每次开机都会自动启动，不需要额外操作。
+
+## 9. Cloudflare 上的 Pages 项目被删了
+
+现象：`npm run pages:deploy` 报错，或者原来配置的 `[vars]`/Secret/自定义域名全部消失。
+
+原因：项目本身被删除，其下的所有配置和绑定都会一起清空。
+
+修复（顺序很重要：`secret put` 不会自动建项目，也不会触发部署；先建项目、设好 Secret，最后再 deploy，这样第一个真正上线的版本就带着 Secret，不用多部署一次）：
+```bash
+cd apps/web
+npm install
+npm run build
+npx wrangler pages project create latex-ocr-editor --production-branch main
+npx wrangler pages secret put VPS_OCR_URL --project-name latex-ocr-editor
+npx wrangler pages secret put VPS_OCR_API_KEY --project-name latex-ocr-editor
+npx wrangler pages deploy dist --project-name latex-ocr-editor
+```
+如果之前绑定过自定义域名，要去 Dashboard 重新绑定。VPS 后端不受影响，不需要重装。

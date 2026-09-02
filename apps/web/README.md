@@ -7,6 +7,8 @@
 
 ## 本地构建与部署
 
+首次部署，或者环境变量/Secret 有改动，先看下面"环境变量"一节配置好，**再**跑这几条（Secret/`[vars]` 是部署时绑定的，改了不重新部署不会生效）：
+
 ```bash
 cd apps/web
 npm install
@@ -16,17 +18,19 @@ npm run pages:deploy
 
 ## 环境变量（传参）
 
-### 非敏感变量（写在 `wrangler.toml` 的 `[vars]`）
+### 非敏感、和部署无关的变量（写在 `wrangler.toml` 的 `[vars]`，会提交进仓库）
 
 ```toml
 [vars]
 OCR_PROVIDER = "vps"
-VPS_OCR_URL = "https://ocr_latex.ygkkk2302.dpdns.org"
 ```
 
-### 敏感变量（写在 Pages Secret）
+### 域名/密钥类变量（写在 Pages Secret，不进仓库）
+
+`VPS_OCR_URL` 虽然不是密钥，但也用 Secret 存，避免把真实服务器域名提交进代码仓库：
 
 ```bash
+npx wrangler pages secret put VPS_OCR_URL --project-name latex-ocr-editor
 npx wrangler pages secret put VPS_OCR_API_KEY --project-name latex-ocr-editor
 ```
 

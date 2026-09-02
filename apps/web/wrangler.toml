@@ -4,4 +4,6 @@ pages_build_output_dir = "dist"
 
 [vars]
 OCR_PROVIDER = "vps"
-VPS_OCR_URL = "your server ip:port"
+# VPS_OCR_URL 和 VPS_OCR_API_KEY 一样，用 Secret 设置，不写进这个文件：
+#   npx wrangler pages secret put VPS_OCR_URL --project-name latex-ocr-editor
+#   npx wrangler pages secret put VPS_OCR_API_KEY --project-name latex-ocr-editor

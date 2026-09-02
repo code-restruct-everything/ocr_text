@@ -3,11 +3,11 @@
 ## 1. 直测 VPS OCR
 
 ```bash
-curl https://ocr_latex.ygkkk2302.dpdns.org/health
+curl https://<你的-VPS-域名>/health
 ```
 
 ```bash
-curl -X POST https://ocr_latex.ygkkk2302.dpdns.org/ocr \
+curl -X POST https://<你的-VPS-域名>/ocr \
   -H "X-API-Key: your-secret" \
   -F "image=@formula.png"
 ```

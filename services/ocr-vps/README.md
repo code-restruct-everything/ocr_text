@@ -42,8 +42,10 @@ sudo bash build.sh
 
 sudo cp ../../quadlet/latex-ocr-api.container /etc/containers/systemd/
 sudo systemctl daemon-reload
-sudo systemctl enable --now latex-ocr-api
+sudo systemctl start latex-ocr-api
 ```
+
+Quadlet 单元不支持 `systemctl enable`（会报 `Unit ... is transient or generated`）——开机自启由 `.container` 文件里的 `WantedBy=multi-user.target` 通过 generator 自动处理，不需要也不能手动 enable。
 
 ### 方式 B：`podman run`（快速验证）
 

@@ -54,8 +54,8 @@
 并在文档中明确：
 - Worker 实际就是 Pages Functions，不需要单独再建 Worker 项目。
 - Cloudflare Pages 的“传参”方式：
-  - 普通变量：`[vars]`（如 `OCR_PROVIDER`、`VPS_OCR_URL`）
-  - 密钥：Pages Secret（如 `VPS_OCR_API_KEY`）
+  - 普通变量：`[vars]`（如 `OCR_PROVIDER`）
+  - 密钥/域名：Pages Secret（如 `VPS_OCR_API_KEY`、`VPS_OCR_URL`——域名也不写进仓库，避免暴露真实服务器地址）
 
 ## 6. 排障文档要求
 

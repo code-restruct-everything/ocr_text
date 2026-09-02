@@ -112,17 +112,17 @@ sudo bash build.sh
 
 > 为什么用 sudo：`.container` 的 `Image=localhost/latex-ocr-api:latest` 是本地构建镜像。rootless（普通用户）构建的镜像在 `~/.local/share/containers`，而 root Quadlet 服务读的是 `/var/lib/containers`，两者不互通。必须 `sudo bash build.sh` 让镜像进 root 存储层，否则服务启动会报 `no such image`。
 
-安装 Quadlet 单元并启用（root 方式，监听 127.0.0.1:8000）：
+安装 Quadlet 单元并启动（root 方式，监听 127.0.0.1:8000）：
 
 ```bash
 sudo cp /home/hupenghui/Documents/ocr_text/quadlet/latex-ocr-api.container \
   /etc/containers/systemd/latex-ocr-api.container
 sudo systemctl daemon-reload
 sudo systemctl start latex-ocr-api
-sudo systemctl enable latex-ocr-api
 ```
 
 说明：
+- **不要执行 `systemctl enable`**：Quadlet 单元由 systemd generator 在每次 `daemon-reload`/开机时动态生成到 `/run/systemd/generator/`，不是普通磁盘 unit 文件，`enable` 会报 `Unit ... is transient or generated`。开机自启已经由 `.container` 里 `[Install]` 段的 `WantedBy=multi-user.target` 通过 generator 自动生效，只要 `.container` 文件还在 `/etc/containers/systemd/`，每次开机都会自动挂到 `multi-user.target`，不需要额外操作。
 - Quadlet 通过 `EnvironmentFile` 读取 `services/ocr-vps/.env`（运行参数），确保该文件已配置。
 - `Image=localhost/latex-ocr-api:latest` 指向本地构建的镜像；`build.sh` 已经把镜像固定标记为这个名字，和 Quadlet 保持一致，不需要额外 tag。如需改镜像名，`build.sh` 里的 `-t` 和 `.container` 的 `Image=` 要同步改。
 - 校验：`systemctl status latex-ocr-api`、`journalctl -u latex-ocr-api -f`。
