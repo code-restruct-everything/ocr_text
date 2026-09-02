@@ -23,9 +23,8 @@ OCR_DEVICE=auto
 ### 方式 A：Quadlet + systemd（推荐，可接入 all 面板、开机自启）
 
 ```bash
-# 构建镜像（先加载镜像源配置）
-set -a; source .env.build; set +a
-podman compose build
+# 以 root 构建镜像（root Quadlet 服务读 /var/lib/containers，必须 sudo；不能直接 sudo source，用 bash -c 包装）
+sudo bash -c 'set -a; source .env.build; set +a; podman compose build'
 
 # 安装 Quadlet 单元并启用
 sudo cp ../../quadlet/latex-ocr-api.container /etc/containers/systemd/

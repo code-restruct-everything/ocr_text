@@ -79,12 +79,16 @@ PIX2TEXT_MODEL_BACKEND=onnx
 HF_ENDPOINT=https://hf-mirror.com    # Pix2Text 模型下载走 HuggingFace 镜像
 ```
 
-构建时先加载该文件再 build：
+构建时先加载该文件再 build（注意：若为面板/Quadlet root 方式构建，用 `sudo` 让镜像进 root 存储层，见第 9 节）：
 
 ```bash
 cd services/ocr-vps
+# rootless（普通用户，镜像在 ~/.local/share/containers）
 set -a; source .env.build; set +a
 podman compose build
+
+# rootful（sudo，镜像在 /var/lib/containers，配合 root Quadlet）
+sudo bash -c 'set -a; source .env.build; set +a; podman compose build'
 ```
 
 镜像源覆盖：基础镜像（Podman 镜像源）→ apt（清华源）→ pip（清华源）→ 模型（hf-mirror）。正常情况下不需要代理；仅当镜像源不可用时才设置 `HTTP_PROXY` / `HTTPS_PROXY`。
@@ -109,13 +113,15 @@ curl -X POST http://127.0.0.1:8000/ocr \
 
 Quadlet 让容器由 systemd 统一管理生命周期和开机自启，与项目根目录的 `quadlet/latex-ocr-api.container` 配套，是本机服务台账面板（`/home/hupenghui/Documents/all`）推荐的部署方式。
 
-先构建镜像（如尚未构建或有代码更新）：
+先以 root 身份构建镜像（Quadlet root 服务读取 root 存储 `/var/lib/containers`，所以构建也必须进这一层；如已有代码更新可重跑）：
 
 ```bash
 cd services/ocr-vps
-set -a; source .env.build; set +a
-podman compose build
+sudo bash -c 'set -a; source .env.build; set +a; podman compose build'
 ```
+
+> 为什么用 sudo：`.container` 的 `Image=localhost/latex-ocr-api:latest` 是本地构建镜像。rootless（普通用户）构建的镜像在 `~/.local/share/containers`，而 root Quadlet 服务读的是 `/var/lib/containers`，两者不互通。必须 `sudo podman compose build` 让镜像进 root 存储层，否则服务启动会报 `no such image`。
+> 注：`sudo` 下不能直接 `source`（shell 内建在 `sudo -c` 的 bash 里执行），所以用 `sudo bash -c '...'` 包一层。
 
 安装 Quadlet 单元并启用（root 方式，监听 127.0.0.1:8000）：
 
