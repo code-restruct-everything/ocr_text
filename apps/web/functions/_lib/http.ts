@@ -22,12 +22,22 @@ export async function withTimeout<T>(
   timeoutMs: number
 ): Promise<T> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(new Error("timeout")), timeoutMs);
+  let timer: ReturnType<typeof setTimeout>;
+
+  // Race against the timer instead of relying solely on the AbortSignal, since not every
+  // callee (e.g. env.AI.run) honors the signal it's handed — without the race, a callee
+  // that ignores the signal would never time out.
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort(new Error("timeout"));
+      reject(new DOMException("Timed out", "AbortError"));
+    }, timeoutMs);
+  });
 
   try {
-    return await promiseFactory(controller.signal);
+    return await Promise.race([promiseFactory(controller.signal), timeoutPromise]);
   } finally {
-    clearTimeout(timer);
+    clearTimeout(timer!);
   }
 }
 

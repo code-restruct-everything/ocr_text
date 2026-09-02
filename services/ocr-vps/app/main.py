@@ -1,7 +1,7 @@
 import io
 import logging
 
-from fastapi import FastAPI, File, Header, HTTPException, UploadFile, status
+from fastapi import FastAPI, File, Header, HTTPException, Request, UploadFile, status
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from PIL import Image, UnidentifiedImageError
@@ -14,9 +14,30 @@ logger = logging.getLogger("latex_ocr_api")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 ALLOWED_MIME_TYPES = {"image/png", "image/jpeg", "image/webp"}
+READ_CHUNK_BYTES = 1024 * 1024
+# Multipart form overhead (boundary/headers) on top of the raw file bytes.
+BODY_SIZE_MARGIN_BYTES = 64 * 1024
 
 app = FastAPI(title="latex-ocr-api", version="0.1.0")
 ocr_provider = None
+
+
+@app.middleware("http")
+async def limit_body_size(request: Request, call_next):
+    if request.method == "POST":
+        content_length = request.headers.get("content-length")
+        if content_length is not None:
+            try:
+                length = int(content_length)
+            except ValueError:
+                length = None
+            max_bytes = settings.max_image_mb * 1024 * 1024 + BODY_SIZE_MARGIN_BYTES
+            if length is not None and length > max_bytes:
+                return JSONResponse(
+                    status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                    content={"ok": False, "error": f"Image too large. Max {settings.max_image_mb}MB"},
+                )
+    return await call_next(request)
 
 
 @app.on_event("startup")
@@ -50,10 +71,16 @@ async def ocr(image: UploadFile = File(...), x_api_key: str | None = Header(defa
     if image.content_type not in ALLOWED_MIME_TYPES:
         raise HTTPException(status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, detail="Unsupported image MIME type")
 
-    data = await image.read()
     max_bytes = settings.max_image_mb * 1024 * 1024
-    if len(data) > max_bytes:
-        raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail=f"Image too large. Max {settings.max_image_mb}MB")
+    buffer = bytearray()
+    while True:
+        chunk = await image.read(READ_CHUNK_BYTES)
+        if not chunk:
+            break
+        buffer.extend(chunk)
+        if len(buffer) > max_bytes:
+            raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail=f"Image too large. Max {settings.max_image_mb}MB")
+    data = bytes(buffer)
 
     try:
         pil_image = Image.open(io.BytesIO(data)).convert("RGB")
