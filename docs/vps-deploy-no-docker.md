@@ -1,4 +1,4 @@
-# VPS 无 Docker 部署指南（FastAPI + systemd + Tunnel）
+# VPS 无容器部署指南（FastAPI + systemd + Tunnel）
 
 适用场景：低配 VPS，尽量节省空间，直接跑 Python 服务。
 

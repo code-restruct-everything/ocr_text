@@ -2,7 +2,7 @@ services:
   latex-ocr-api:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Containerfile
       args:
         BASE_IMAGE: ${BASE_IMAGE:-python:3.11-slim}
         APT_MIRROR: ${APT_MIRROR:-deb.debian.org}

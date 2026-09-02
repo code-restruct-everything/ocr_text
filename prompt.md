@@ -48,8 +48,8 @@
 ## 5. 部署要求
 
 必须同时维护两套可用部署文档：
-1. Docker 版（支持镜像加速、代理、可选构建期预下载模型）。
-2. 无 Docker 版（venv + systemd + cloudflared）。
+1. Podman 版（支持镜像加速、代理、可选构建期预下载模型）。
+2. 无容器版（venv + systemd + cloudflared）。
 
 并在文档中明确：
 - Worker 实际就是 Pages Functions，不需要单独再建 Worker 项目。

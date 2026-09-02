@@ -6,9 +6,9 @@
 
 排查：
 ```bash
-docker logs <container-id>
-# 或
 podman logs <container-id>
+# 若使用 Docker
+docker logs <container-id>
 ```
 
 ## 2. `ModuleNotFoundError: No module named requests`

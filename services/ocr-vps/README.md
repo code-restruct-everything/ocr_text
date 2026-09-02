@@ -16,12 +16,14 @@ OCR_PROVIDER=pix2text
 OCR_DEVICE=auto
 ```
 
-## 2. Docker 方式启动
+## 2. Podman 方式启动
 
 ```bash
-docker compose up -d --build
-docker compose logs -f
+podman compose up -d --build
+podman compose logs -f
 ```
+
+如果没有 `podman compose` 子命令，可安装 `podman-compose` 后使用 `podman-compose up -d --build`。
 
 ## 3. 换源与代理加速（构建期）
 
@@ -39,7 +41,7 @@ export HTTP_PROXY=http://<可从VPS访问的代理>:7890
 export HTTPS_PROXY=http://<可从VPS访问的代理>:7890
 export ALL_PROXY=http://<可从VPS访问的代理>:7890
 export NO_PROXY=127.0.0.1,localhost
-docker compose build --no-cache
+podman compose build --no-cache
 ```
 
 说明：如果你在本地电脑上有代理 `192.168.1.4:7890`，云 VPS 通常无法直接访问该地址，

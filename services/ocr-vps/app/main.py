@@ -2,6 +2,7 @@ import io
 import logging
 
 from fastapi import FastAPI, File, Header, HTTPException, UploadFile, status
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from PIL import Image, UnidentifiedImageError
 
@@ -63,7 +64,7 @@ async def ocr(image: UploadFile = File(...), x_api_key: str | None = Header(defa
         raise HTTPException(status_code=500, detail="OCR provider not initialized")
 
     try:
-        latex = ocr_provider.recognize(pil_image)
+        latex = await run_in_threadpool(ocr_provider.recognize, pil_image)
     except Exception as exc:
         logger.exception("OCR failed: %s", exc)
         raise HTTPException(status_code=500, detail="OCR failed") from exc

@@ -8,8 +8,8 @@
 
 - 新手一步一步：`docs/beginner-step-by-step.md`
 - Cloudflare 部署与传参：`docs/cloudflare-deploy.md`
-- VPS 无 Docker 部署：`docs/vps-deploy-no-docker.md`
-- VPS Docker 部署：`docs/vps-deploy.md`
+- VPS 无容器部署：`docs/vps-deploy-no-docker.md`
+- VPS Podman 部署：`docs/vps-deploy.md`
 - 端到端测试：`docs/end-to-end-test.md`
 - 问题回溯与修复：`docs/troubleshooting-log.md`
 

@@ -1,4 +1,4 @@
-# VPS Docker 部署指南（中文）
+# VPS Podman 部署指南（中文）
 
 适用场景：你希望用容器方式部署 OCR 后端。
 
@@ -23,18 +23,25 @@ OCR_PROVIDER=pix2text
 OCR_DEVICE=auto
 ```
 
-## 3. 直接构建并启动
+## 3. 直接构建并启动（podman compose）
 
 ```bash
-docker compose up -d --build
+podman compose up -d --build
 ```
 
-## 4. 如果你习惯 `docker build`
+如果 `podman` 版本较老、没有内置 `compose` 子命令，先安装 `podman-compose`：
 
 ```bash
-docker build -t latex-ocr-api:latest .
+pip install podman-compose
+podman-compose up -d --build
+```
 
-docker run -d \
+## 4. 如果你习惯手动 `podman build` / `podman run`
+
+```bash
+podman build -t latex-ocr-api:latest -f Containerfile .
+
+podman run -d \
   --name latex-ocr-api \
   --env-file .env \
   -p 127.0.0.1:8000:8000 \
@@ -44,18 +51,9 @@ docker run -d \
 
 说明：`--env-file .env` 已经是批量传参，不需要 `-e` 一条条写。
 
-## 5. Podman 是否可用
+## 5. 是否可以用 Docker
 
-可以。命令基本等价：
-
-```bash
-podman run -d \
-  --name latex-ocr-api \
-  --env-file .env \
-  -p 127.0.0.1:8000:8000 \
-  --restart unless-stopped \
-  localhost/ocr_latex:0.0.1
-```
+可以。Podman 与 Docker 命令基本等价，直接把上面命令里的 `podman` 换成 `docker` 即可（`compose.yml` / `Containerfile` 对两者都通用，Docker 会自动把 `Containerfile` 当作 `-f` 指定的 Dockerfile 使用）。
 
 ## 6. 换源与代理加速（可选）
 
@@ -67,7 +65,7 @@ export PIP_TRUSTED_HOST=pypi.tuna.tsinghua.edu.cn
 export PRELOAD_PIX2TEXT_MODEL=1
 export HTTP_PROXY=http://<可达代理>:7890
 export HTTPS_PROXY=http://<可达代理>:7890
-docker compose build --no-cache
+podman compose build --no-cache
 ```
 
 ## 7. 验证
@@ -85,3 +83,18 @@ curl -X POST http://127.0.0.1:8000/ocr \
 ## 8. 公网接入建议
 
 推荐 Cloudflare Tunnel 暴露 `127.0.0.1:8000`，可不使用 Nginx。
+
+## 9. Rootless 与开机自启（Podman 特有）
+
+Podman 默认支持 rootless 运行，无需常驻 daemon。如果希望容器随系统启动：
+
+```bash
+podman generate systemd --new --name latex-ocr-api --files
+mkdir -p ~/.config/systemd/user
+mv container-latex-ocr-api.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now container-latex-ocr-api.service
+loginctl enable-linger "$(whoami)"
+```
+
+`loginctl enable-linger` 确保用户未登录时该 systemd user 服务仍持续运行。
