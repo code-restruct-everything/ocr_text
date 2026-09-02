@@ -1,4 +1,4 @@
-ARG BASE_IMAGE=registry.cn-hangzhou.aliyuncs.com/hph_image/linux_amd64_python:3.11-slim
+ARG BASE_IMAGE=python:3.11-slim
 FROM ${BASE_IMAGE}
 
 ARG APT_MIRROR=deb.debian.org
@@ -12,6 +12,7 @@ ARG HTTP_PROXY=
 ARG HTTPS_PROXY=
 ARG ALL_PROXY=
 ARG NO_PROXY=
+ARG HF_ENDPOINT=
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
   PYTHONUNBUFFERED=1 \
@@ -47,7 +48,7 @@ RUN set -eux; \
 # Pre-download Pix2Text model files at build time to avoid runtime cold-download.
 RUN set -eux; \
     if [ "${PRELOAD_PIX2TEXT_MODEL}" = "1" ]; then \
-      export HTTP_PROXY="${HTTP_PROXY}" HTTPS_PROXY="${HTTPS_PROXY}" ALL_PROXY="${ALL_PROXY}" NO_PROXY="${NO_PROXY}" http_proxy="${HTTP_PROXY}" https_proxy="${HTTPS_PROXY}" all_proxy="${ALL_PROXY}" no_proxy="${NO_PROXY}"; \
+      export HTTP_PROXY="${HTTP_PROXY}" HTTPS_PROXY="${HTTPS_PROXY}" ALL_PROXY="${ALL_PROXY}" NO_PROXY="${NO_PROXY}" http_proxy="${HTTP_PROXY}" https_proxy="${HTTPS_PROXY}" all_proxy="${ALL_PROXY}" no_proxy="${NO_PROXY}" HF_ENDPOINT="${HF_ENDPOINT}"; \
       python -c "from pix2text import LatexOCR; LatexOCR(model_name='${PIX2TEXT_MODEL_NAME}', model_backend='${PIX2TEXT_MODEL_BACKEND}'); print('Pix2Text model preloaded during image build.')"; \
     else \
       echo "Skip Pix2Text model preload (PRELOAD_PIX2TEXT_MODEL=${PRELOAD_PIX2TEXT_MODEL})."; \

@@ -2,5 +2,6 @@ node_modules/
 apps/web/node_modules/
 apps/web/dist/
 services/ocr-vps/.env
+services/ocr-vps/.env.build
 .DS_Store
 *.log

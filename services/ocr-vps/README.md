@@ -1,5 +1,7 @@
 # services/ocr-vps（FastAPI + Pix2Text）
 
+> 完整部署文档见 `docs/vps-deploy.md`（含 Quadlet + systemd 接入 all 面板、镜像源配置）。
+
 ## 1. 运行前准备
 
 ```bash
@@ -18,6 +20,21 @@ OCR_DEVICE=auto
 
 ## 2. Podman 方式启动
 
+### 方式 A：Quadlet + systemd（推荐，可接入 all 面板、开机自启）
+
+```bash
+# 构建镜像（先加载镜像源配置）
+set -a; source .env.build; set +a
+podman compose build
+
+# 安装 Quadlet 单元并启用
+sudo cp ../../quadlet/latex-ocr-api.container /etc/containers/systemd/
+sudo systemctl daemon-reload
+sudo systemctl enable --now latex-ocr-api
+```
+
+### 方式 B：podman compose（快速验证）
+
 ```bash
 podman compose up -d --build
 podman compose logs -f
@@ -27,22 +44,20 @@ podman compose logs -f
 
 ## 3. 换源与代理加速（构建期）
 
-支持的 build args：
-- `APT_MIRROR`、`APT_SECURITY_MIRROR`
-- `PIP_INDEX_URL`、`PIP_TRUSTED_HOST`
-- `PRELOAD_PIX2TEXT_MODEL`
-- `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY`、`NO_PROXY`
-
-示例：
+把所有镜像源/代理写进 `.env.build`（先 `cp .env.build.example .env.build`），构建时加载即可，优先镜像源、代理留空：
 
 ```bash
-export PRELOAD_PIX2TEXT_MODEL=1
-export HTTP_PROXY=http://<可从VPS访问的代理>:7890
-export HTTPS_PROXY=http://<可从VPS访问的代理>:7890
-export ALL_PROXY=http://<可从VPS访问的代理>:7890
-export NO_PROXY=127.0.0.1,localhost
-podman compose build --no-cache
+set -a; source .env.build; set +a
+podman compose build
 ```
+
+`.env.build` 关键项：
+- `BASE_IMAGE=python:3.11-slim` —— 基础镜像走 Podman 镜像源
+- `APT_MIRROR` / `APT_SECURITY_MIRROR` —— apt 清华源
+- `PIP_INDEX_URL` / `PIP_TRUSTED_HOST` —— pip 清华源
+- `PRELOAD_PIX2TEXT_MODEL` —— 构建期预装模型
+- `HF_ENDPOINT=https://hf-mirror.com` —— Pix2Text 模型下载走 HuggingFace 镜像
+- `HTTP_PROXY` 等 —— 仅镜像源不可用时才填
 
 说明：如果你在本地电脑上有代理 `192.168.1.4:7890`，云 VPS 通常无法直接访问该地址，
 除非网络已经打通（专线/VPN/端口映射等）。

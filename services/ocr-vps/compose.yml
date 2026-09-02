@@ -16,6 +16,7 @@ services:
         HTTPS_PROXY: ${HTTPS_PROXY:-}
         ALL_PROXY: ${ALL_PROXY:-}
         NO_PROXY: ${NO_PROXY:-}
+        HF_ENDPOINT: ${HF_ENDPOINT:-}
     container_name: latex-ocr-api
     restart: unless-stopped
     env_file:
