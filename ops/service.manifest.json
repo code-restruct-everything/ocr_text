@@ -34,14 +34,14 @@
     "env_example": "/home/hupenghui/Documents/ocr_text/services/ocr-vps/.env.example",
     "env_build_example": "/home/hupenghui/Documents/ocr_text/services/ocr-vps/.env.build.example",
     "containerfile": "/home/hupenghui/Documents/ocr_text/services/ocr-vps/Containerfile",
-    "compose_source": "/home/hupenghui/Documents/ocr_text/services/ocr-vps/compose.yml",
+    "build_script": "/home/hupenghui/Documents/ocr_text/services/ocr-vps/build.sh",
     "quadlet_container_source": "/home/hupenghui/Documents/ocr_text/quadlet/latex-ocr-api.container",
     "quadlet_container_installed": "/etc/containers/systemd/latex-ocr-api.container",
     "systemd_unit_example": "/home/hupenghui/Documents/ocr_text/services/ocr-vps/latex-ocr-api.service.example"
   },
   "commands": {
     "check": "bash /home/hupenghui/Documents/ocr_text/scripts/check_project.sh",
-    "build_image": "cd /home/hupenghui/Documents/ocr_text/services/ocr-vps && sudo bash -c 'set -a; source .env.build 2>/dev/null; set +a; podman compose build'",
+    "build_image": "cd /home/hupenghui/Documents/ocr_text/services/ocr-vps && sudo bash build.sh",
     "status": "systemctl status latex-ocr-api",
     "logs": "journalctl -u latex-ocr-api -f",
     "start": "systemctl start latex-ocr-api",
@@ -63,6 +63,7 @@
     "真实 API Key 写入 services/ocr-vps/.env，不要提交到版本库。",
     "构建镜像前可先 source services/ocr-vps/.env.build 配置换源/代理加速。",
     "Pix2Text 模型首次启动会下载；建议构建时设置 PRELOAD_PIX2TEXT_MODEL=1 预装到镜像。",
-    "如果不需要面板管理，也可直接用 podman compose up -d 启动。"
+    "如果不需要面板管理，也可直接用 podman run -d ... localhost/latex-ocr-api:latest 启动。",
+    "build_image 只依赖 podman 本体（build.sh 内部是纯 podman build），不需要 podman-compose / docker-compose。"
   ]
 }

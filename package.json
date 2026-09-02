@@ -7,8 +7,8 @@
     "web:build": "npm --prefix apps/web run build",
     "web:pages:dev": "npm --prefix apps/web run pages:dev",
     "web:pages:deploy": "npm --prefix apps/web run pages:deploy",
-    "ocr:docker:build": "docker compose -f services/ocr-vps/docker-compose.yml build",
-    "ocr:docker:up": "docker compose -f services/ocr-vps/docker-compose.yml up -d",
-    "ocr:docker:logs": "docker compose -f services/ocr-vps/docker-compose.yml logs -f"
+    "ocr:podman:build": "bash services/ocr-vps/build.sh",
+    "ocr:podman:run": "podman run -d --name latex-ocr-api --env-file services/ocr-vps/.env -p 127.0.0.1:8000:8000 --restart unless-stopped localhost/latex-ocr-api:latest",
+    "ocr:podman:logs": "podman logs -f latex-ocr-api"
   }
 }

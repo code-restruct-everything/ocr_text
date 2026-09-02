@@ -1,6 +1,7 @@
 # services/ocr-vps（FastAPI + Pix2Text）
 
 > 完整部署文档见 `docs/vps-deploy.md`（含 Quadlet + systemd 接入 all 面板、镜像源配置）。
+> 只依赖 `podman`，不需要 `podman-compose` / `docker-compose`。
 
 ## 1. 运行前准备
 
@@ -18,37 +19,48 @@ OCR_PROVIDER=pix2text
 OCR_DEVICE=auto
 ```
 
-## 2. Podman 方式启动
+## 2. 构建镜像（纯 `podman build`）
+
+```bash
+cp .env.build.example .env.build   # 可选：换源/代理加速，见第 3 节
+
+# rootless（普通用户，镜像在 ~/.local/share/containers，适合快速验证）
+bash build.sh
+
+# rootful（配合 root Quadlet，镜像在 /var/lib/containers）
+sudo bash build.sh
+```
+
+`build.sh` 内部就是 `podman build -t localhost/latex-ocr-api:latest -f Containerfile ...`，会自动读取 `.env.build` 里的镜像源/代理配置，不依赖 compose。
+
+## 3. 启动
 
 ### 方式 A：Quadlet + systemd（推荐，可接入 all 面板、开机自启）
 
 ```bash
-# 以 root 构建镜像（root Quadlet 服务读 /var/lib/containers，必须 sudo；不能直接 sudo source，用 bash -c 包装）
-sudo bash -c 'set -a; source .env.build; set +a; podman compose build'
+# 用 root 构建的镜像（见第 2 节 sudo bash build.sh）
 
-# 安装 Quadlet 单元并启用
 sudo cp ../../quadlet/latex-ocr-api.container /etc/containers/systemd/
 sudo systemctl daemon-reload
 sudo systemctl enable --now latex-ocr-api
 ```
 
-### 方式 B：podman compose（快速验证）
+### 方式 B：`podman run`（快速验证）
 
 ```bash
-podman compose up -d --build
-podman compose logs -f
+podman run -d \
+  --name latex-ocr-api \
+  --env-file .env \
+  -p 127.0.0.1:8000:8000 \
+  --restart unless-stopped \
+  localhost/latex-ocr-api:latest
+
+podman logs -f latex-ocr-api
 ```
 
-如果没有 `podman compose` 子命令，可安装 `podman-compose` 后使用 `podman-compose up -d --build`。
+## 4. 换源与代理加速（构建期）
 
-## 3. 换源与代理加速（构建期）
-
-把所有镜像源/代理写进 `.env.build`（先 `cp .env.build.example .env.build`），构建时加载即可，优先镜像源、代理留空：
-
-```bash
-set -a; source .env.build; set +a
-podman compose build
-```
+把所有镜像源/代理写进 `.env.build`（先 `cp .env.build.example .env.build`），`build.sh` 会自动加载，优先镜像源、代理留空：
 
 `.env.build` 关键项：
 - `BASE_IMAGE=python:3.11-slim` —— 基础镜像走 Podman 镜像源
@@ -61,7 +73,7 @@ podman compose build
 说明：如果你在本地电脑上有代理 `192.168.1.4:7890`，云 VPS 通常无法直接访问该地址，
 除非网络已经打通（专线/VPN/端口映射等）。
 
-## 4. 健康检查与 OCR 测试
+## 5. 健康检查与 OCR 测试
 
 ```bash
 curl http://127.0.0.1:8000/health
@@ -73,8 +85,9 @@ curl -X POST http://127.0.0.1:8000/ocr \
   -F "image=@formula.png"
 ```
 
-## 5. 常见问题
+## 6. 常见问题
 
-- `ModuleNotFoundError: requests`：需要确保镜像基于最新 `requirements.txt` 重建。
+- `ModuleNotFoundError: requests`：需要确保镜像基于最新 `requirements.txt` 重建（`bash build.sh` 重新构建）。
 - `401 Unauthorized`：`X-API-Key` 与 `OCR_API_KEY` 不一致。
-- 首次识别较慢：Pix2Text 首次会下载模型。
+- 首次识别较慢：Pix2Text 首次会下载模型（`PRELOAD_PIX2TEXT_MODEL=1` 已在构建期预装，正常不会走到这一步）。
+- Quadlet `systemctl start` 报 `no such image`：说明镜像不在 root 存储层，重新执行 `sudo bash build.sh`（不是 `bash build.sh`）。

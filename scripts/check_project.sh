@@ -14,7 +14,7 @@ echo "== required files =="
 [ -f services/ocr-vps/.env.example ]
 [ -f services/ocr-vps/.env.build.example ]
 [ -f services/ocr-vps/Containerfile ]
-[ -f services/ocr-vps/compose.yml ]
+[ -f services/ocr-vps/build.sh ]
 [ -f quadlet/latex-ocr-api.container ]
 [ -f ops/README.md ]
 [ -f ops/service.manifest.json ]
@@ -28,6 +28,9 @@ rg -q '^PublishPort=127\.0\.0\.1:8000:8000$' quadlet/latex-ocr-api.container
 rg -q '^EnvironmentFile=/home/hupenghui/Documents/ocr_text/services/ocr-vps/\.env$' quadlet/latex-ocr-api.container
 rg -q '^ARG HF_ENDPOINT' services/ocr-vps/Containerfile
 rg -q 'HF_ENDPOINT="\$\{HF_ENDPOINT\}"' services/ocr-vps/Containerfile
+# build.sh must tag the built image to match Quadlet's Image=, otherwise
+# systemd start fails with "no such image".
+rg -q -- '-t localhost/latex-ocr-api:latest' services/ocr-vps/build.sh
 
 echo "== gitignore coverage =="
 rg -q '^services/ocr-vps/\.env$' .gitignore || echo "WARNING: services/ocr-vps/.env not in .gitignore"
