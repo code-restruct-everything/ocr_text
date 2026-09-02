@@ -1,0 +1,68 @@
+{
+  "schema_version": "1",
+  "id": "latex-ocr",
+  "name": "LaTeX OCR 识别服务",
+  "type": "systemd-service",
+  "description": "通过 Podman + Quadlet 运行 FastAPI + Pix2Text 的 LaTeX 公式 OCR 服务，宿主机仅监听 127.0.0.1:8000，并由 Cloudflare Pages 前端调用。",
+  "tags": [
+    "ocr",
+    "latex",
+    "ai",
+    "podman",
+    "local"
+  ],
+  "entrypoints": [
+    {
+      "kind": "http",
+      "url": "http://127.0.0.1:8000",
+      "health": "http://127.0.0.1:8000/health"
+    }
+  ],
+  "runtime": {
+    "manager": "systemd",
+    "unit": "latex-ocr-api.service",
+    "user": "root",
+    "wanted_by": "multi-user.target",
+    "after": [
+      "network-online.target"
+    ]
+  },
+  "paths": {
+    "project": "/home/hupenghui/Documents/ocr_text",
+    "service_dir": "/home/hupenghui/Documents/ocr_text/services/ocr-vps",
+    "env": "/home/hupenghui/Documents/ocr_text/services/ocr-vps/.env",
+    "env_example": "/home/hupenghui/Documents/ocr_text/services/ocr-vps/.env.example",
+    "env_build_example": "/home/hupenghui/Documents/ocr_text/services/ocr-vps/.env.build.example",
+    "containerfile": "/home/hupenghui/Documents/ocr_text/services/ocr-vps/Containerfile",
+    "compose_source": "/home/hupenghui/Documents/ocr_text/services/ocr-vps/compose.yml",
+    "quadlet_container_source": "/home/hupenghui/Documents/ocr_text/quadlet/latex-ocr-api.container",
+    "quadlet_container_installed": "/etc/containers/systemd/latex-ocr-api.container",
+    "systemd_unit_example": "/home/hupenghui/Documents/ocr_text/services/ocr-vps/latex-ocr-api.service.example"
+  },
+  "commands": {
+    "check": "bash /home/hupenghui/Documents/ocr_text/scripts/check_project.sh",
+    "build_image": "cd /home/hupenghui/Documents/ocr_text/services/ocr-vps && set -a; source .env.build 2>/dev/null; set +a; podman compose build",
+    "status": "systemctl status latex-ocr-api",
+    "logs": "journalctl -u latex-ocr-api -f",
+    "start": "systemctl start latex-ocr-api",
+    "stop": "systemctl stop latex-ocr-api",
+    "restart": "systemctl restart latex-ocr-api",
+    "container_status": "sudo podman ps --filter name=latex-ocr-api",
+    "test_health": "curl -s http://127.0.0.1:8000/health",
+    "test_ocr": "curl -s -X POST http://127.0.0.1:8000/ocr -H 'X-API-Key: <key>' -F 'image=@formula.png'"
+  },
+  "permissions": {
+    "read_status_requires_root": false,
+    "read_config_requires_root": true,
+    "write_config_requires_root": true,
+    "control_service_requires_root": true
+  },
+  "mirrors": [],
+  "notes": [
+    "宿主机只监听 127.0.0.1:8000，公网入口由 Cloudflare Pages 前端通过 VPS_OCR_URL 调用。",
+    "真实 API Key 写入 services/ocr-vps/.env，不要提交到版本库。",
+    "构建镜像前可先 source services/ocr-vps/.env.build 配置换源/代理加速。",
+    "Pix2Text 模型首次启动会下载；建议构建时设置 PRELOAD_PIX2TEXT_MODEL=1 预装到镜像。",
+    "如果不需要面板管理，也可直接用 podman compose up -d 启动。"
+  ]
+}
